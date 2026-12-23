@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#e98b3e"/><stop offset="1" stop-color="#8c3e19"/></linearGradient></defs>
+<rect width="512" height="512" rx="104" fill="#11191b"/>
+<path d="M0 350 150 205l90 76 112-140 160 175v196H0Z" fill="#72523a"/>
+<path d="m74 346 92-102 62 53 92-117 118 166" fill="none" stroke="#d8b28a" stroke-width="15" opacity=".8"/>
+<path d="M106 338h66l39-67h100l35 67h62" fill="none" stroke="url(#g)" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="174" cy="350" r="48" fill="none" stroke="#e9e7df" stroke-width="18"/>
+<circle cx="344" cy="350" r="48" fill="none" stroke="#e9e7df" stroke-width="18"/>
+<path d="m202 270 42-58 56 3 26 62-53 18-71-25Z" fill="#ed741f"/>
+<path d="m249 210 28-46 37 4-14 49Z" fill="#f2eee5"/>
+<text x="256" y="456" text-anchor="middle" font-family="Arial,sans-serif" font-size="48" font-weight="900" fill="#fff">D450</text>
+</svg>

@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "DAKAR 450 — Rally Raid",
+  "short_name": "DAKAR 450",
+  "description": "Juego 3D de rally raid con una etapa de 6 km.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#101719",
+  "theme_color": "#c87532",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

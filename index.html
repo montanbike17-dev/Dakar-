@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="DAKAR 450"><meta name="theme-color" content="#c87532"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png">
+<title>DAKAR 450 · Stage 01 · Build 1.8</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b88b62;color:#fff;font-family:system-ui,sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block}
+.panel{background:#101619bd;border:1px solid #ffffff30;border-radius:11px;backdrop-filter:blur(8px);box-shadow:0 4px 18px #0004}
+#hud{position:fixed;top:env(safe-area-inset-top,8px);left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+#brand,#speed,#dist{padding:7px 10px;text-align:center}#brand{text-align:left}#brand b{display:block;letter-spacing:2px;font-size:13px}small{font-size:9px;letter-spacing:1px;color:#f5b17b}#speed strong{font-size:29px;line-height:1;font-variant-numeric:tabular-nums}#dist strong{font-size:17px}
+#roadbook{position:fixed;top:76px;left:10px;width:min(230px,55vw);padding:9px 11px;pointer-events:none}#rbhead{display:flex;justify-content:space-between;color:#ffad70;font-size:10px;font-weight:800;letter-spacing:1.5px}#rbline{display:flex;align-items:center;gap:8px;margin-top:5px}#icon{font-size:27px}#title{font-size:12px;font-weight:850}#detail{font-size:10px;color:#ddd;margin-top:2px}#meters{font-size:22px;font-weight:850;margin-top:5px}#meters small{font-size:9px}#bar{height:3px;background:#fff3;margin-top:5px}#fill{height:100%;width:0;background:#ff741b}
+#status{position:fixed;right:10px;top:76px;padding:7px;font-size:9px;letter-spacing:1px;pointer-events:none}
+#nav{position:fixed;right:10px;top:128px;padding:8px 10px;min-width:138px;pointer-events:none} .navcap{display:flex;justify-content:space-between;gap:12px;align-items:center}.navcap span{font-size:8px;letter-spacing:1.3px;color:#f5b17b}.navcap b{font-size:14px;font-variant-numeric:tabular-nums}.navline{display:flex;gap:6px;align-items:center;margin-top:5px;font-size:8px;color:#ddd}.navextra{display:flex;justify-content:space-between;gap:10px;margin-top:5px;padding-top:5px;border-top:1px solid #ffffff25;font-size:8px;color:#bbb}.navextra b{font-size:10px;color:#fff;font-variant-numeric:tabular-nums}.navline i{font-style:normal;color:#ff741b;font-size:14px}#controls{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);left:0;right:0;padding:0 14px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}.cluster{display:flex;gap:9px;pointer-events:auto;align-items:end}
+.ctrl{width:61px;height:61px;border-radius:50%;border:1px solid #ffffff80;background:#10161999;color:white;font-weight:900;font-size:20px;display:grid;place-items:center;backdrop-filter:blur(6px);touch-action:none;user-select:none}.ctrl span{font-size:8px;letter-spacing:1px;margin-top:-12px}.ctrl.gas{width:72px;height:72px;background:#dc641dcc;font-size:17px}.ctrl.brake{font-size:15px}.ctrl.active{background:#ff741b;transform:scale(.96)}
+#hint{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:1px;white-space:nowrap;text-shadow:0 1px 5px #000;pointer-events:none}
+#start,#finish{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:20px;background:#0c1111a8}
+#finish{display:none}.dialog{width:min(410px,100%);padding:22px;border-radius:17px;background:#101719ed;border:1px solid #ffffff35;box-shadow:0 15px 50px #0008}.eyebrow{font-size:10px;letter-spacing:3px;color:#ff9b5c;font-weight:900}.dialog h1{font-size:clamp(29px,7vw,42px);line-height:.96;margin:10px 0}.dialog p{font-size:13px;line-height:1.5;color:#ddd}.specs{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}.specs span{border:1px solid #fff3;border-radius:6px;padding:6px 8px;font-size:9px}.action{width:100%;padding:14px;border:0;border-radius:9px;background:#ff741b;color:#171717;font-weight:900;letter-spacing:1px}.note{font-size:10px!important;color:#999!important}
+#rotate{display:none;position:fixed;inset:0;z-index:4;background:#101719e8;align-items:center;justify-content:center;text-align:center;padding:25px}
+@media(orientation:portrait) and (max-width:700px){#rotate{display:flex}}
+@media(max-height:430px){#nav{top:108px;transform:scale(.9);transform-origin:top right}#roadbook{top:60px;transform:scale(.88);transform-origin:top left}#status{top:60px}.ctrl{width:54px;height:54px}.ctrl.gas{width:64px;height:64px}#hint{display:none}}
+</style></head><body>
+<div id="game"></div>
+<div id="hud"><div id="brand" class="panel"><b>DAKAR 450</b><small>RALLY RAID · STAGE 01</small></div><div id="speed" class="panel"><strong>0</strong><br><small>KM/H</small></div><div id="dist" class="panel"><strong>0.00</strong><br><small>KM · ETAPA</small></div></div>
+<div id="roadbook" class="panel"><div id="rbhead"><span>ROADBOOK</span><span id="seq">01 / 07</span></div><div id="rbline"><b id="icon">↗</b><div><div id="title">SALIDA · PISTA</div><div id="detail">Acelerar progresivo</div></div></div><div id="meters">650 <small>METROS</small></div><div id="bar"><div id="fill"></div></div></div>
+<div id="status" class="panel">STAGE 01 · DESIERTO ABIERTO</div><div id="hint">MANTÉN GAS · DOSIFICA LA DIRECCIÓN</div>
+<div id="nav" class="panel"><div class="navcap"><span>CAP</span><b id="cap">000°</b></div><div class="navcap"><span>WAYPOINT</span><b id="wp">WP 01</b></div><div class="navline"><i id="needle">▲</i><span id="navtxt">RUMBO DE ETAPA</span></div><div class="navextra"><span>CAP SIGUIENTE</span><b id="targetcap">000°</b></div><div class="navextra"><span>DESVÍO LATERAL</span><b id="xtrack">0.0 m</b></div></div>
+<div id="controls"><div class="cluster"><div class="ctrl" id="left">◀<span>IZQ</span></div><div class="ctrl" id="right">▶<span>DER</span></div></div><div class="cluster"><div class="ctrl brake" id="brake">■<span>FRENO</span></div><div class="ctrl gas" id="gas">GAS<span>ACELERAR</span></div></div></div>
+<div id="rotate">Gira el iPhone en horizontal para jugar la etapa.</div>
+<div id="start"><div class="dialog"><div class="eyebrow">DAKAR 450 · BUILD 1.8</div><h1>EL DESIERTO<br>TE ESPERA.</h1><p>Etapa de rally raid con CAP, waypoints, roadbook, terreno mineral, suspensión visible y polvo dinámico que responde a velocidad, frenada y derrape.</p><div class="specs"><span>RALLY 450</span><span>6,0 KM</span><span>CAP + TRIPMASTER</span><span>4 CONTROLES</span></div><button class="action" id="startbtn">ARRANCAR ETAPA</button><p class="note">Safari en horizontal. La primera carga requiere conexión para descargar el motor 3D. Para instalar: Safari → Compartir → Añadir a pantalla de inicio. Build 1.8: resolución dinámica para mantener fluidez en iPhone, además de controles multitáctiles, PWA, obstáculos, polvo dinámico, CAP / Tripmaster y suspensión arcade.</p></div></div>
+<div id="finish"><div class="dialog"><div class="eyebrow">DAKAR 450 · FIN DE ETAPA</div><h1>ETAPA<br>COMPLETADA.</h1><p id="result"></p><button class="action" id="restart">REPETIR ETAPA</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const $=id=>document.getElementById(id),scene=new THREE.Scene();scene.background=new THREE.Color(0xd9a978);scene.fog=new THREE.FogExp2(0xd9a978,.00135);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,1600);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});const pixelCap=('ontouchstart' in window)?1.2:1.35;let pixelRatio=Math.min(devicePixelRatio||1,pixelCap);function applyResolution(){renderer.setPixelRatio(pixelRatio);renderer.setSize(innerWidth,innerHeight)}applyResolution();renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;$('game').appendChild(renderer.domElement);renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();$('status').textContent='PAUSA · RECUPERANDO GRÁFICOS'});renderer.domElement.addEventListener('webglcontextrestored',()=>{$('status').textContent='STAGE 01 · GRÁFICOS RESTAURADOS'});
+scene.add(new THREE.HemisphereLight(0xffe5c5,0x735039,2));const sun=new THREE.DirectionalLight(0xffdfba,2.4);sun.position.set(-100,150,90);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;scene.add(sun);
+const M=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const orange=M(0xef6b1d,.45,.08),white=M(0xe8e4d9,.45),black=M(0x171a1b),rubber=M(0x151718,.95),metal=M(0x899293,.35,.7),steel=M(0x4a5558,.4,.65),suit=M(0x242b30),glass=new THREE.MeshStandardMaterial({color:0x9bb7bb,transparent:true,opacity:.45,roughness:.2});
+function h(x,z){return 1.1*Math.sin(x*.025+z*.009)+.65*Math.sin(z*.041-x*.017)+.2*Math.sin(x*.11+z*.07)+.32*Math.sin(x*.012+z*.018)+.18*Math.sin(z*.031)}
+// Terreno con variación cromática y textura mineral generada localmente.
+const tg=new THREE.PlaneGeometry(1400,1400,150,150);tg.rotateX(-Math.PI/2);let p=tg.attributes.position;const colors=[];
+for(let i=0;i<p.count;i++){let x=p.getX(i),z=p.getZ(i),y=h(x,z);p.setY(i,y);let shade=THREE.MathUtils.clamp(.78+(y*.035)+Math.sin(x*.045+z*.026)*.055,.62,1.12);colors.push(.70*shade,.49*shade,.31*shade)}tg.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));tg.computeVertexNormals();
+const texCanvas=document.createElement('canvas');texCanvas.width=512;texCanvas.height=512;const tc=texCanvas.getContext('2d');tc.fillStyle='#b98a5d';tc.fillRect(0,0,512,512);for(let i=0;i<18000;i++){let v=100+Math.random()*90;tc.fillStyle=`rgba(${v|0},${(v*.72)|0},${(v*.48)|0},${Math.random()*.18})`;tc.fillRect(Math.random()*512,Math.random()*512,1+Math.random()*3,1+Math.random()*2)}const terrainTex=new THREE.CanvasTexture(texCanvas);terrainTex.wrapS=terrainTex.wrapT=THREE.RepeatWrapping;terrainTex.repeat.set(9,9);terrainTex.colorSpace=THREE.SRGBColorSpace;
+const groundMat=new THREE.MeshStandardMaterial({map:terrainTex,vertexColors:true,roughness:1});const ground=new THREE.Mesh(tg,groundMat);ground.position.y=-.1;ground.receiveShadow=true;scene.add(ground);
+for(let i=0;i<14;i++){let d=new THREE.Mesh(new THREE.SphereGeometry(1,16,9),M(i%2?0xc08e5e:0xb98251));d.scale.set(100+(i%4)*12,13+(i%3)*4,35);d.position.set((i%2?1:-1)*(120+(i%3)*25),2,140+i*42);scene.add(d)}
+// Silueta de cordilleras lejanas para dar escala al horizonte.
+for(let side of [-1,1]){for(let j=0;j<9;j++){let peak=new THREE.Mesh(new THREE.ConeGeometry(24+j%3*8,38+j%4*10,5),M(j%2?0x9c7252:0xa77a56));peak.position.set(side*(210+j*17),8,130+j*72);peak.rotation.z=(Math.random()-.5)*.22;scene.add(peak)}}
+
+const route=[ [0,0],[1,75],[12,145],[35,215],[45,285],[28,350],[-2,415],[-28,480],[-22,545],[8,610],[38,675] ].map(a=>new THREE.Vector3(a[0],0,a[1]));
+const curve=new THREE.CatmullRomCurve3(route),verts=[],inds=[],N=500,W=4.2;
+// Pórticos de waypoint: referencias visuales para navegar la etapa.
+const waypointMarks=[];
+for(let k=1;k<=4;k++){let t=k/5,q=curve.getPointAt(t),v=curve.getTangentAt(t),side=new THREE.Vector3(v.z,0,-v.x).normalize();let group=new THREE.Group();group.position.set(q.x,h(q.x,q.z),q.z);group.rotation.y=Math.atan2(v.x,v.z);scene.add(group);
+let postMat=M(k===4?0xe9e2d3:0xd8d0bd,.65),accent=M(0xef6b1d,.5);
+for(let x of [-5.4,5.4]){let post=new THREE.Mesh(new THREE.BoxGeometry(.22,3.8,.22),postMat);post.position.set(x,1.9,0);group.add(post);let band=new THREE.Mesh(new THREE.BoxGeometry(.25,.48,.25),accent);band.position.set(x,3.05,0);group.add(band)}
+let beam=new THREE.Mesh(new THREE.BoxGeometry(11,.24,.24),postMat);beam.position.y=3.8;group.add(beam);let sign=new THREE.Mesh(new THREE.BoxGeometry(2.2,.72,.16),accent);sign.position.set(0,3.25,.18);group.add(sign);waypointMarks.push({distance:k*1200,group});}
+
+const roadCols=[];const roadOffsets=[-W,-1.35,1.35,W];
+for(let i=0;i<=N;i++){let t=i/N,q=curve.getPointAt(t),v=curve.getTangentAt(t),side=new THREE.Vector3(v.z,0,-v.x).normalize();for(let j=0;j<roadOffsets.length;j++){let off=roadOffsets[j],x=q.x+side.x*off,z=q.z+side.z*off;verts.push(x,h(x,z)+.12,z);let edge=(j===0||j===3),variation=.94+.06*Math.sin(i*.37+j*4.1);roadCols.push((edge?.72:.49)*variation,(edge?.53:.34)*variation,(edge?.37:.23)*variation)}if(i<N){let a=i*4;for(let j=0;j<3;j++){let b=a+j;inds.push(b,b+1,b+4,b+1,b+5,b+4)}}}
+const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));rg.setAttribute('color',new THREE.Float32BufferAttribute(roadCols,3));rg.setIndex(inds);rg.computeVertexNormals();scene.add(new THREE.Mesh(rg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide})));
+// Dos roderas marcadas y bordes erosionados siguiendo toda la etapa.
+for(let lane of [-1.05,1.05]){let pts=[];for(let i=0;i<=220;i++){let q=curve.getPointAt(i/220),v=curve.getTangentAt(i/220),n=new THREE.Vector3(v.z,0,-v.x).normalize();let x=q.x+n.x*lane,z=q.z+n.z*lane;pts.push(new THREE.Vector3(x,h(x,z)+.145,z))}let groove=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),440,.075,5,false),M(0x624a35,1));scene.add(groove)}
+
+// Rocas, grava y matorral en lotes instanciados: más densidad visual sin cientos de draw calls.
+const rockGeo=new THREE.DodecahedronGeometry(1,0),rockMat=M(0x82705c,1),rockBatch=new THREE.InstancedMesh(rockGeo,rockMat,250),dummy=new THREE.Object3D();let rockCount=0;
+for(let i=0;i<250;i++){let x=(Math.random()-.5)*390,z=18+Math.random()*690,q=curve.getPointAt(Math.min(.999,z/680));if(Math.abs(x-q.x)<10)continue;let scale=.35+Math.random()*1.65;dummy.position.set(x,h(x,z)+scale*.23,z);dummy.rotation.set(Math.random()*.8,Math.random()*Math.PI*2,Math.random()*.5);dummy.scale.set(scale*1.35,scale*.7,scale);dummy.updateMatrix();rockBatch.setMatrixAt(rockCount,dummy.matrix);rockBatch.setColorAt(rockCount,new THREE.Color().setHSL(.075+Math.random()*.035,.16,.34+Math.random()*.16));rockCount++}
+rockBatch.count=rockCount;rockBatch.instanceMatrix.needsUpdate=true;rockBatch.castShadow=true;scene.add(rockBatch);
+const pebbleGeo=new THREE.IcosahedronGeometry(.11,0),pebbleMat=M(0x9a8066,1),pebbles=new THREE.InstancedMesh(pebbleGeo,pebbleMat,950);let pebbleCount=0;
+for(let i=0;i<950;i++){let z=8+Math.random()*700,q=curve.getPointAt(Math.min(.999,z/680)),side=(Math.random()<.5?-1:1)*(5.8+Math.random()*22),v=curve.getTangentAt(Math.min(.999,z/680)),n=new THREE.Vector3(v.z,0,-v.x).normalize(),x=q.x+n.x*side+(Math.random()-.5)*3,zz=z+n.z*side;let sc=.35+Math.random()*1.4;dummy.position.set(x,h(x,zz)+.035,zz);dummy.rotation.set(Math.random()*2,Math.random()*6,Math.random()*2);dummy.scale.set(sc,sc*.55,sc*1.2);dummy.updateMatrix();pebbles.setMatrixAt(pebbleCount++,dummy.matrix)}pebbles.count=pebbleCount;pebbles.instanceMatrix.needsUpdate=true;scene.add(pebbles);
+// BUILD 1.4 — rocas de trazada: obstáculos visibles colocados sobre la ruta.
+const hazards=[];const hazardGeo=new THREE.DodecahedronGeometry(1,1);
+for(let i=0;i<18;i++){let t=.055+i*.049,q=curve.getPointAt(t),v=curve.getTangentAt(t),n=new THREE.Vector3(v.z,0,-v.x).normalize(),lane=(i%2?1:-1)*(1.35+(i%3)*.72),x=q.x+n.x*lane,z=q.z+n.z*lane,sc=.48+(i%4)*.13;let mat=M(i%3===0?0x756451:0x8b7964,1);let rock=new THREE.Mesh(hazardGeo,mat);rock.position.set(x,h(x,z)+sc*.46,z);rock.scale.set(sc*1.25,sc*.82,sc);rock.rotation.set(.18+i*.11,i*1.7,.23-i*.035);rock.castShadow=true;rock.receiveShadow=true;scene.add(rock);hazards.push({mesh:rock,x,z,r:sc*.92,hit:false})}
+
+const scrubGeo=new THREE.ConeGeometry(.12,.72,4),scrubMat=M(0x756342,1),scrub=new THREE.InstancedMesh(scrubGeo,scrubMat,210);let scrubCount=0;
+for(let i=0;i<210;i++){let z=12+Math.random()*690,q=curve.getPointAt(Math.min(.999,z/680)),v=curve.getTangentAt(Math.min(.999,z/680)),n=new THREE.Vector3(v.z,0,-v.x).normalize(),side=(Math.random()<.5?-1:1)*(7+Math.random()*27),x=q.x+n.x*side,zz=z+n.z*side;dummy.position.set(x,h(x,zz)+.27,zz);dummy.rotation.set((Math.random()-.5)*.3,Math.random()*Math.PI*2,(Math.random()-.5)*.3);let sc=.45+Math.random()*.9;dummy.scale.set(sc,sc,sc);dummy.updateMatrix();scrub.setMatrixAt(scrubCount++,dummy.matrix)}scrub.count=scrubCount;scrub.instanceMatrix.needsUpdate=true;scene.add(scrub);
+for(let i=0;i<12;i++){let q=curve.getPointAt(i/12),v=curve.getTangentAt(i/12),s=new THREE.Vector3(v.z,0,-v.x).normalize();for(let side of [-1,1]){let x=q.x+s.x*7*side,z=q.z+s.z*7*side;let pole=new THREE.Mesh(new THREE.CylinderGeometry(.04,.06,1.5,6),white);pole.position.set(x,h(x,z)+.75,z);scene.add(pole);let flag=new THREE.Mesh(new THREE.BoxGeometry(.5,.24,.04),orange);flag.position.set(x,h(x,z)+1.3,z);scene.add(flag)}}
+const bike=new THREE.Group();scene.add(bike);const body=new THREE.Group();bike.add(body);
+function box(g,w,hh,d,m,x,y,z,rx=0,ry=0,rz=0){let o=new THREE.Mesh(new THREE.BoxGeometry(w,hh,d),m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);g.add(o);return o}
+function rod(g,a,b,r,m){let A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),D=B.clone().sub(A),o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,D.length(),8),m);o.position.copy(A.add(B).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),D.normalize());g.add(o);return o}
+function wheel(g,z){let w=new THREE.Group();w.position.set(0,.49,z);g.add(w);let tyre=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.22,26),rubber);tyre.rotation.z=Math.PI/2;w.add(tyre);let ring=new THREE.Mesh(new THREE.TorusGeometry(.29,.025,7,24),metal);ring.rotation.y=Math.PI/2;w.add(ring);let hub=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.27,12),steel);hub.rotation.z=Math.PI/2;w.add(hub);for(let i=0;i<24;i++){let a=i*Math.PI*2/24;box(w,.24,.075,.085,rubber,0,Math.cos(a)*.385,Math.sin(a)*.385,0,0,-a)}for(let i=0;i<12;i++){let a=i*Math.PI/6;rod(w,[-.09,Math.cos(a)*.05,Math.sin(a)*.05],[.09,Math.cos(a)*.27,Math.sin(a)*.27],.008,metal)}return w}
+const rear=wheel(body,-1.02),frontGroup=new THREE.Group();body.add(frontGroup);const front=wheel(frontGroup,1.18);
+rod(body,[-.17,.78,-.68],[.17,.78,.65],.055,orange);rod(body,[-.17,.78,-.68],[0,1.02,.2],.05,steel);rod(body,[.17,.78,-.68],[0,1.02,.2],.05,steel);box(body,.48,.48,.52,M(0x333a3b,.4,.5),0,.72,-.18,.12);box(body,.39,.22,.36,orange,0,.95,-.12);rod(body,[.18,.7,-.55],[.28,.72,-1.12],.06,metal);rod(body,[.28,.72,-1.12],[.31,.76,-1.4],.07,steel);
+rod(body,[0,1.08,-.2],[0,.58,-.86],.05,orange);rod(body,[-.13,.4,-.95],[0,.7,-.28],.05,steel);rod(body,[.13,.4,-.95],[0,.7,-.28],.05,steel);
+for(let x of [-.13,.13]){rod(frontGroup,[x,.48,.99],[x*1.05,1.38,.77],.055,metal);rod(frontGroup,[x*1.05,1.35,.77],[x*1.05,1.62,.69],.07,orange)}
+box(frontGroup,.42,.09,.16,steel,0,1.39,.82);box(frontGroup,.38,.08,.13,black,0,1.58,.69);
+function archFender(g,z0,r,width,mat){let ps=[],ix=[],steps=20;for(let i=0;i<=steps;i++){let a=-.92+i/steps*1.84,y=.49+(r+.035)*Math.cos(a),z=z0+(r+.035)*Math.sin(a);ps.push(-width/2,y,z,width/2,y,z);if(i<steps){let k=i*2;ix.push(k,k+1,k+2,k+1,k+3,k+2)}}let geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));geo.setIndex(ix);geo.computeVertexNormals();let mesh=new THREE.Mesh(geo,mat);mesh.material.side=THREE.DoubleSide;g.add(mesh);return mesh}
+archFender(frontGroup,1.18,.43,.38,orange);
+function shapedPanel(g,points,depth,mat,z,bevel=.025){let sh=new THREE.Shape();sh.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)sh.lineTo(points[i][0],points[i][1]);sh.closePath();let geo=new THREE.ExtrudeGeometry(sh,{depth,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:bevel,bevelThickness:bevel});geo.translate(0,0,z);geo.computeVertexNormals();let mesh=new THREE.Mesh(geo,mat);g.add(mesh);return mesh}
+// Carenado delantero de rally con volumen y cantos biselados.
+shapedPanel(body,[[-.29,1.12],[.29,1.12],[.35,1.42],[.25,1.86],[.16,1.98],[-.16,1.98],[-.25,1.86],[-.35,1.42]],.22,orange,.67,.035);
+shapedPanel(body,[[-.22,1.24],[.22,1.24],[.25,1.57],[.19,1.82],[-.19,1.82],[-.25,1.57]],.045,white,.91,.012);
+shapedPanel(body,[[-.145,1.35],[.145,1.35],[.13,1.63],[-.13,1.63]],.018,M(0x1c4146,.25,.25),.965,.008);
+let windGeo=new THREE.SphereGeometry(1,18,12,0,Math.PI*2,0,Math.PI*.42);let wind=new THREE.Mesh(windGeo,glass);wind.scale.set(.31,.46,.12);wind.position.set(0,1.97,.72);wind.rotation.x=.18;body.add(wind);
+for(let x of [-.34,.34]){let tank=new THREE.Mesh(new THREE.SphereGeometry(1,18,14),orange);tank.scale.set(.23,.43,.42);tank.position.set(x,1.13,.24);tank.rotation.x=-.18;body.add(tank);let shroud=new THREE.Mesh(new THREE.SphereGeometry(1,12,9),white);shroud.scale.set(.045,.25,.25);shroud.position.set(x*1.12,1.09,.36);body.add(shroud)}
+box(body,.34,.14,.72,black,0,1.04,-.48);rod(body,[-.48,1.63,.57],[.48,1.63,.57],.025,black);for(let x of [-.48,.48]){box(body,.22,.055,.16,orange,x*1.12,1.66,.65,0,0,x*.4);rod(body,[x,1.63,.57],[x*1.1,1.62,.78],.03,black)}
+box(frontGroup,.28,.18,.08,white,0,1.45,1.08);box(frontGroup,.19,.11,.035,M(0x173d43),0,1.46,1.13);
+// Detalle mecánico adicional: discos ventilados, pinzas, cadena, escape, motor y radiadores.
+function disc(g,z){let d=new THREE.Mesh(new THREE.CylinderGeometry(.235,.235,.025,32),metal);d.rotation.z=Math.PI/2;d.position.set(.145,.49,z);g.add(d);let inner=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.032,20),steel);inner.rotation.z=Math.PI/2;inner.position.set(.145,.49,z);g.add(inner);for(let k=0;k<12;k++){let a=k*Math.PI/6;let hole=new THREE.Mesh(new THREE.TorusGeometry(.012,.006,5,8),black);hole.position.set(.162,.49+Math.cos(a)*.18,z+Math.sin(a)*.18);hole.rotation.y=Math.PI/2;g.add(hole)}box(g,.12,.18,.12,black,.25,.65,z+.1)}
+disc(body,-1.02);disc(frontGroup,1.18);
+// Cadena y corona trasera visibles en el lateral derecho.
+let sprocket=new THREE.Mesh(new THREE.TorusGeometry(.19,.025,7,28),steel);sprocket.position.set(.18,.49,-1.02);sprocket.rotation.y=Math.PI/2;body.add(sprocket);
+rod(body,[.22,.58,-1.02],[.22,.74,-.25],.018,black);rod(body,[.22,.40,-1.02],[.22,.42,-.28],.018,black);
+// Aletas del cilindro, tapa de embrague y colector de escape.
+for(let k=0;k<7;k++)box(body,.38,.025,.32,metal,0,.58+k*.055,-.17,.08);
+let clutch=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.045,24),steel);clutch.rotation.z=Math.PI/2;clutch.position.set(.27,.73,-.2);body.add(clutch);
+rod(body,[-.19,.82,-.28],[-.25,.62,-.62],.035,metal);rod(body,[-.25,.62,-.62],[-.3,.52,-.88],.04,metal);
+// Silencioso elevado y protector térmico.
+rod(body,[.22,.8,-.65],[.32,1.0,-1.05],.07,steel);rod(body,[.32,1.0,-1.05],[.34,1.04,-1.28],.085,black);box(body,.17,.12,.3,metal,.34,1.04,-1.13,0,0,-.18);
+// Radiadores laterales y rejillas.
+for(let x of [-.31,.31]){box(body,.09,.34,.25,steel,x,.94,.12,0,0,x*.2);for(let k=0;k<6;k++)box(body,.012,.27,.02,metal,x*1.18,.94,.0+k*.035,0,0,x*.2)}
+// Suspensión: barras telescópicas, fuelles y muelle trasero helicoidal.
+for(let x of [-.13,.13]){rod(frontGroup,[x,.51,1.0],[x,.99,.86],.031,white);for(let k=0;k<5;k++)rod(frontGroup,[x,.57+k*.055,1.0-k*.016],[x,.59+k*.055,1.0-k*.016],.048,black)}
+function coil(g,a,b,r,wire,turns,mat){let A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),axis=B.clone().sub(A),len=axis.length(),dir=axis.clone().normalize(),u=new THREE.Vector3(1,0,0);if(Math.abs(dir.dot(u))>.9)u.set(0,0,1);u.addScaledVector(dir,-u.dot(dir)).normalize();let v=new THREE.Vector3().crossVectors(dir,u).normalize(),pts=[];for(let i=0;i<=turns*18;i++){let t=i/(turns*18),ang=t*turns*Math.PI*2,c=A.clone().addScaledVector(dir,t*len).addScaledVector(u,Math.cos(ang)*r).addScaledVector(v,Math.sin(ang)*r);pts.push(c)}let path=new THREE.CatmullRomCurve3(pts);let mesh=new THREE.Mesh(new THREE.TubeGeometry(path,turns*18,wire,6,false),mat);g.add(mesh);return mesh}
+const rearSpring=coil(body,[0,.91,-.58],[0,.58,-.91],.075,.014,7,orange);
+// Parabrisas/placa de navegación y faro doble.
+box(body,.3,.22,.035,white,0,1.88,.91,-.15);for(let x of [-.075,.075]){let lamp=new THREE.Mesh(new THREE.CircleGeometry(.045,16),new THREE.MeshBasicMaterial({color:0xfff1c5}));lamp.position.set(x,1.47,1.155);body.add(lamp)}
+// Pequeñas bolsas traseras de rally.
+box(body,.38,.23,.32,black,0,1.13,-.86,.1);box(body,.27,.08,.22,orange,0,1.27,-.88);
+const rider=new THREE.Group();body.add(rider);let torso=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.48,4,8),suit);torso.position.set(0,1.72,-.18);torso.rotation.x=-.28;rider.add(torso);box(rider,.42,.34,.22,orange,0,1.79,-.01,-.25);let helmet=new THREE.Mesh(new THREE.SphereGeometry(.23,16,12),white);helmet.position.set(0,2.18,.18);rider.add(helmet);box(rider,.27,.09,.08,black,0,2.2,.38);box(rider,.32,.045,.19,white,0,2.34,.3,-.1);
+for(let s of [-1,1]){rod(rider,[s*.16,1.9,-.06],[s*.34,1.65,.48],.08,suit);rod(rider,[s*.34,1.65,.48],[s*.34,1.62,.65],.055,black);rod(rider,[s*.13,1.5,-.25],[s*.2,1.03,-.57],.11,suit);rod(rider,[s*.2,1.03,-.57],[s*.22,.55,-.8],.08,black);box(rider,.2,.18,.32,black,s*.22,.47,-.84,.1,0,s*.08)}
+// Protecciones de hombro, codo, rodilla, botas y guantes para definir mejor la silueta del piloto.
+for(let side of [-1,1]){let shoulder=new THREE.Mesh(new THREE.SphereGeometry(.145,12,9),orange);shoulder.scale.set(1,.78,1.15);shoulder.position.set(side*.235,1.91,-.04);rider.add(shoulder);let elbow=new THREE.Mesh(new THREE.SphereGeometry(.085,10,8),white);elbow.position.set(side*.34,1.65,.46);rider.add(elbow);let glove=new THREE.Mesh(new THREE.SphereGeometry(.085,10,8),black);glove.scale.set(1,.75,1.35);glove.position.set(side*.34,1.61,.67);rider.add(glove);let knee=new THREE.Mesh(new THREE.SphereGeometry(.13,12,9),orange);knee.scale.set(.78,1.1,.65);knee.position.set(side*.2,1.0,-.55);rider.add(knee);let boot=new THREE.Mesh(new THREE.BoxGeometry(.2,.3,.38),black);boot.position.set(side*.22,.39,-.83);boot.rotation.x=-.16;rider.add(boot)}
+// Visera, pico de casco y cinta de gafas.
+let visor=new THREE.Mesh(new THREE.SphereGeometry(.19,14,9,0,Math.PI*2,.15,.72),M(0x172d34,.2,.35));visor.scale.set(1,.55,.42);visor.position.set(0,2.19,.34);rider.add(visor);let peak=new THREE.Mesh(new THREE.BoxGeometry(.31,.045,.28),orange);peak.position.set(0,2.35,.34);peak.rotation.x=-.12;rider.add(peak);
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(1.1,24),new THREE.MeshBasicMaterial({color:0x21170f,transparent:true,opacity:.28,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.scale.set(1.05,1.75,1);scene.add(shadow);bike.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+// Polvo con inercia: partículas individuales que nacen detrás de la rueda,
+// se abren lateralmente y se apagan gradualmente. Más densidad al frenar o salir de pista.
+const dustN=190,dustPos=new Float32Array(dustN*3),dustVel=new Float32Array(dustN*3),dustLife=new Float32Array(dustN),dustMax=new Float32Array(dustN),dustColor=new Float32Array(dustN*3),dustGeo=new THREE.BufferGeometry();
+for(let i=0;i<dustN;i++){dustPos[i*3+1]=-100;dustColor[i*3]=.78;dustColor[i*3+1]=.55;dustColor[i*3+2]=.34}
+dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));dustGeo.setAttribute('color',new THREE.BufferAttribute(dustColor,3));
+const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({size:.72,vertexColors:true,transparent:true,opacity:.72,depthWrite:false,sizeAttenuation:true}));scene.add(dust);let dustI=0,dustClock=0;
+const state={speed:0,yaw:0,steer:0,throttle:0,brake:false,steering:0,lateral:0,distance:0,elapsed:0,finished:false,air:0,airV:0,shock:0,jumpLock:0,gear:1,forkTravel:0,rearTravel:0,forkVelocity:0,rearVelocity:0,impactCooldown:0,impacts:0};
+// Tres pequeñas crestas de rally: a velocidad suficiente permiten despegar y aterrizar con suspensión.
+const jumpZones=[{z:178,power:5.4},{z:352,power:6.2},{z:512,power:5.8}];
+const notes=[{at:0,i:'↗',t:'SALIDA · PISTA PRINCIPAL',d:'Acelerar progresivo · terreno rápido'},{at:650,i:'↱',t:'DERECHA SUAVE',d:'Abrirse al exterior · no cortar la duna'},{at:1350,i:'↰',t:'IZQUIERDA 90°',d:'Reducir antes de entrar · rodera profunda'},{at:2150,i:'⚠',t:'ZONA DE DUNAS',d:'Mantener inercia · evitar cambios bruscos'},{at:3150,i:'↑',t:'CRESTA Y BAJADA',d:'Atención al otro lado · peso atrás'},{at:4300,i:'↗',t:'WAYPOINT · DERECHA',d:'Pista rápida entre piedras'},{at:5350,i:'🏁',t:'ÚLTIMO CONTROL',d:'Mantener rumbo hasta el arco de meta'}];let ni=0;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));function bind(id,fn){let e=$(id),on=ev=>{ev.preventDefault();if(e.setPointerCapture&&ev.pointerId!==undefined){try{e.setPointerCapture(ev.pointerId)}catch(_){}}e.classList.add('active');fn(true)},off=ev=>{if(ev&&ev.cancelable)ev.preventDefault();e.classList.remove('active');fn(false)};e.addEventListener('pointerdown',on);['pointerup','pointercancel','lostpointercapture'].forEach(k=>e.addEventListener(k,off));addEventListener('blur',()=>off());document.addEventListener('visibilitychange',()=>{if(document.hidden)off()})}
+let leftHeld=false,rightHeld=false;
+bind('gas',v=>state.throttle=v);bind('brake',v=>state.brake=v);
+bind('left',v=>{leftHeld=v;state.steering=leftHeld===rightHeld?0:(leftHeld?-1:1)});
+bind('right',v=>{rightHeld=v;state.steering=leftHeld===rightHeld?0:(leftHeld?-1:1)});
+const keys={};addEventListener('keydown',e=>keys[e.code]=true);addEventListener('keyup',e=>keys[e.code]=false);
+function reset(){state.throttle=0;state.brake=false;state.steering=0;leftHeld=false;rightHeld=false;for(const k in keys)keys[k]=false;Object.assign(state,{speed:0,yaw:0,steer:0,throttle:0,brake:false,steering:0,lateral:0,distance:0,elapsed:0,finished:false,air:0,airV:0,shock:0,jumpLock:0,gear:1,forkTravel:0,rearTravel:0,forkVelocity:0,rearVelocity:0,impactCooldown:0,impacts:0});hazards.forEach(o=>o.hit=false);rearSpring.scale.y=1;ni=0;$('wp').textContent='WP 01';$('cap').textContent='000°';$('navtxt').textContent='RUMBO DE ETAPA';bike.position.set(0,h(0,0),0);body.rotation.set(0,0,0);$('start').style.display='none';$('finish').style.display='none';}
+$('startbtn').onclick=()=>{reset();if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})};$('restart').onclick=reset;
+function roadbook(){while(ni<6&&state.distance>=notes[ni+1].at)ni++;let n=notes[ni],next=notes[Math.min(ni+1,6)],left=Math.max(0,next.at-state.distance);$('icon').textContent=n.i;$('title').textContent=n.t;$('detail').textContent=n.d;$('seq').textContent=String(ni+1).padStart(2,'0')+' / 07';$('meters').innerHTML=Math.round(left)+' <small>METROS</small>';$('fill').style.width=clamp((state.distance-n.at)/Math.max(1,next.at-n.at)*100,0,100)+'%'}
+const fwd=new THREE.Vector3(),cam=new THREE.Vector3(),look=new THREE.Vector3();
+function update(dt){if(!state.finished){let gas=state.throttle||keys.ArrowUp||keys.KeyW,br=state.brake||keys.ArrowDown||keys.KeyS||keys.Space,st=state.steering||((keys.ArrowLeft||keys.KeyA)?-1:0)||((keys.ArrowRight||keys.KeyD)?1:0);
+state.speed=clamp(state.speed+(gas?34:-3.1)*dt-(br?64*dt:0),0,168);
+state.gear=state.speed<24?1:state.speed<48?2:state.speed<76?3:state.speed<108?4:state.speed<140?5:6;
+state.steer=THREE.MathUtils.damp(state.steer,st,3.0,dt);
+const progress=clamp(state.distance/6000,0,.9999);
+const tangent=curve.getTangentAt(progress);
+const side=new THREE.Vector3(tangent.z,0,-tangent.x).normalize();
+const bearing=(Math.atan2(tangent.x,tangent.z)*180/Math.PI+360)%360;
+$('cap').textContent=String(Math.round(bearing)).padStart(3,'0')+'°';
+const wpIndex=Math.min(4,Math.floor(state.distance/1200)+1);$('wp').textContent='WP '+String(wpIndex).padStart(2,'0');
+const noteIndex=notes.findIndex((n,i)=>i<notes.length-1&&state.distance>=n.at&&state.distance<notes[i+1].at);
+const targetNote=notes[Math.max(0,noteIndex)];
+const targetTangent=curve.getTangentAt(clamp(targetNote.at/6000,0,.9999));
+const targetBearing=(Math.atan2(targetTangent.x,targetTangent.z)*180/Math.PI+360)%360;
+$('targetcap').textContent=String(Math.round(targetBearing)).padStart(3,'0')+'°';
+$('xtrack').textContent=(Math.abs(state.lateral)).toFixed(1)+' m';
+$('navtxt').textContent=Math.abs(state.lateral)>4.25?'RECUPERA TRAZADA':'SIGUE EL ROADBOOK';
+$('needle').style.transform=`rotate(${bearing}deg)`;
+state.lateral=THREE.MathUtils.damp(state.lateral||0,st*6.1,2.0,dt);
+const off=Math.abs(state.lateral)>4.25,grip=off?.72:1;
+const move=(state.speed/39)*dt*grip;
+state.speed=Math.max(0,state.speed-(off?2.5*dt:0));
+state.distance=Math.min(6000,state.distance+move*8.9);
+state.jumpLock=Math.max(0,state.jumpLock-dt);
+// Activación de crestas según velocidad: el salto tiene arco y aterrizaje amortiguado.
+if(state.jumpLock===0&&state.speed>62){const zNow=state.distance/6000*680;for(const zone of jumpZones){if(Math.abs(zNow-zone.z)<2.2){state.airV=zone.power*(state.speed/100);state.jumpLock=2.2;break}}}
+state.airV-=17*dt;state.air=Math.max(0,state.air+state.airV*dt);if(state.air===0&&state.airV<0){state.shock=Math.min(1.2,Math.abs(state.airV)*.09);state.forkVelocity+=Math.abs(state.airV)*.055;state.rearVelocity+=Math.abs(state.airV)*.075;state.airV=0}state.shock=Math.max(0,state.shock-dt*2.8);
+// Suspensión arcade con masa, muelle y amortiguación: frenada carga la horquilla,
+// aceleración carga el tren trasero y el relieve excita ambos ejes.
+const bumpFront=(h(bike.position.x,bike.position.z+1.15)-h(bike.position.x,bike.position.z+.45));
+const bumpRear=(h(bike.position.x,bike.position.z-.95)-h(bike.position.x,bike.position.z-.25));
+const forkTarget=clamp((br?0.105:0)+(Math.max(0,bumpFront)*.11)+(state.shock*.19),0,.23);
+const rearTarget=clamp((gas?.055:0)+(Math.max(0,bumpRear)*.12)+(state.shock*.24),0,.25);
+state.forkVelocity+=(forkTarget-state.forkTravel)*48*dt-state.forkVelocity*11*dt;
+state.rearVelocity+=(rearTarget-state.rearTravel)*42*dt-state.rearVelocity*10*dt;
+state.forkTravel=clamp(state.forkTravel+state.forkVelocity*dt,0,.25);
+state.rearTravel=clamp(state.rearTravel+state.rearVelocity*dt,0,.27);
+rearSpring.scale.y=1-state.rearTravel*.85;
+const nextProgress=clamp(state.distance/6000,0,.9999);
+const center=curve.getPointAt(nextProgress);
+const nextTangent=curve.getTangentAt(nextProgress);
+const nextSide=new THREE.Vector3(nextTangent.z,0,-nextTangent.x).normalize();
+bike.position.x=center.x+nextSide.x*state.lateral;
+bike.position.z=center.z+nextSide.z*state.lateral;
+bike.position.y=h(bike.position.x,bike.position.z)+state.air+Math.sin(state.elapsed*17)*.025*(state.speed/100)+state.shock*.12;
+// Contacto con piedras en la trazada: golpe, pérdida de velocidad y rebote de suspensión.
+state.impactCooldown=Math.max(0,state.impactCooldown-dt);
+if(state.speed>18&&state.impactCooldown===0){for(const obstacle of hazards){if(obstacle.hit)continue;let dx=bike.position.x-obstacle.x,dz=bike.position.z-obstacle.z,dist=Math.hypot(dx,dz);if(dist<obstacle.r+0.72){obstacle.hit=true;state.impactCooldown=.42;state.impacts++;state.speed=Math.max(8,state.speed-(11+state.speed*.12));state.shock=Math.min(1.45,state.shock+.92);state.forkVelocity+=.24;state.rearVelocity+=.31;state.lateral=clamp(state.lateral+(dx>=0?-.62:.62),-7,7);$('status').textContent='¡IMPACTO CON ROCA! · '+state.impacts+' GOLPES';break}}}
+
+state.yaw=Math.atan2(nextTangent.x,nextTangent.z)-state.steer*.075;
+fwd.set(Math.sin(state.yaw),0,Math.cos(state.yaw));
+// Build 1.2: la moto gira realmente con el rumbo y copia la inclinación del terreno.
+// Muestreamos altura bajo ambos ejes y a izquierda/derecha para obtener cabeceo y balanceo.
+bike.rotation.y=state.yaw;
+const rightVec=new THREE.Vector3(Math.cos(state.yaw),0,-Math.sin(state.yaw));
+const frontX=bike.position.x+fwd.x*1.08, frontZ=bike.position.z+fwd.z*1.08;
+const rearX=bike.position.x-fwd.x*.98, rearZ=bike.position.z-fwd.z*.98;
+const frontY=h(frontX,frontZ), rearY=h(rearX,rearZ);
+const terrainPitch=clamp(Math.atan2(rearY-frontY,2.06),-.24,.24);
+const leftY=h(bike.position.x-rightVec.x*.42,bike.position.z-rightVec.z*.42);
+const rightY=h(bike.position.x+rightVec.x*.42,bike.position.z+rightVec.z*.42);
+const terrainRoll=clamp(Math.atan2(rightY-leftY,.84),-.20,.20);
+bike.rotation.x=THREE.MathUtils.damp(bike.rotation.x,terrainPitch,7,dt);
+bike.rotation.z=THREE.MathUtils.damp(bike.rotation.z,terrainRoll,7,dt);
+state.elapsed+=dt;
+body.rotation.z=THREE.MathUtils.damp(body.rotation.z,-state.steer*clamp(state.speed/115,0,.34),3.4,dt);
+body.position.y=THREE.MathUtils.damp(body.position.y,-state.shock*.13,11,dt);
+rider.rotation.z=THREE.MathUtils.damp(rider.rotation.z,-state.steer*.10,4,dt);rider.rotation.x=THREE.MathUtils.damp(rider.rotation.x,state.air>0?-.16:0,5,dt);
+body.rotation.x=THREE.MathUtils.damp(body.rotation.x,(gas?-.045:0)+(br?.08:0)+Math.sin(state.elapsed*10)*.016*state.speed/110,3.0,dt);
+frontGroup.rotation.y=state.steer*.13;
+frontGroup.position.y=THREE.MathUtils.damp(frontGroup.position.y,-state.forkTravel-state.shock*.12+Math.sin(state.elapsed*13)*.018,13,dt);
+front.rotation.x-=move/.39;rear.rotation.x-=move/.39;
+let back=10.2+state.speed*.018,camSide=state.steer*clamp(state.speed/120,0,1)*.85;
+cam.set(bike.position.x-fwd.x*back+Math.cos(state.yaw)*camSide,bike.position.y+3.55+state.speed*.004,bike.position.z-fwd.z*back-Math.sin(state.yaw)*camSide);
+cam.y+=state.air*.28;camera.position.lerp(cam,1-Math.exp(-dt*2.8));
+if(state.speed>85){camera.position.x+=(Math.random()-.5)*.012;camera.position.y+=(Math.random()-.5)*.01}
+look.set(bike.position.x+fwd.x*(7.2+state.speed*.045),bike.position.y+1.32,bike.position.z+fwd.z*(5.8+state.speed*.045));
+camera.lookAt(look);camera.fov=THREE.MathUtils.damp(camera.fov,62+clamp(state.speed/168,0,1)*9,2.2,dt);camera.updateProjectionMatrix();camera.rotation.z=THREE.MathUtils.damp(camera.rotation.z,-state.steer*clamp(state.speed/150,0,.035),2.4,dt);shadow.position.set(bike.position.x,h(bike.position.x,bike.position.z)+.025,bike.position.z);shadow.scale.setScalar(1+state.air*.07);shadow.material.opacity=.28/(1+state.air*.22);
+const rpm=Math.round(1450+state.speed*(state.gear===1?118:state.gear===2?82:state.gear===3?59:state.gear===4?43:state.gear===5?33:26));$('status').textContent='STAGE 01 · '+state.gear+'ª · '+rpm+' RPM';
+// Efecto de polvo ligado a velocidad, frenada y pérdida de adherencia.
+if(state.speed>12){dustClock+=dt*(10+state.speed*.19+(br?18:0)+(off?12:0));while(dustClock>=1){dustClock-=1;let i=dustI++%dustN,j=i*3;let spread=off?1.8:.85;dustPos[j]=bike.position.x+(Math.random()-.5)*spread;dustPos[j+1]=bike.position.y+.12+Math.random()*.28;dustPos[j+2]=bike.position.z-1.15-Math.random()*.45;dustVel[j]=(Math.random()-.5)*(off?3.8:1.8)-fwd.x*(.8+state.speed*.012);dustVel[j+1]=.45+Math.random()*1.05;dustVel[j+2]=-.55-fwd.z*(.5+state.speed*.014);dustLife[i]=dustMax[i]=1.15+Math.random()*.8}}
+$('speed').firstElementChild.textContent=Math.round(state.speed);$('dist').firstElementChild.textContent=(state.distance/1000).toFixed(2);roadbook();
+if(state.distance>=6000){state.finished=true;$('result').textContent='Tiempo de etapa: '+Math.floor(state.elapsed/60)+':'+String(Math.floor(state.elapsed%60)).padStart(2,'0')+' · Velocidad final: '+Math.round(state.speed)+' km/h · Impactos: '+state.impacts+'.';$('finish').style.display='flex'}}
+for(let i=0;i<dustN;i++)if(dustLife[i]>0){dustLife[i]-=dt;let j=i*3;dustVel[j]*=Math.max(0,1-dt*.7);dustVel[j+1]-=.32*dt;dustPos[j]+=dustVel[j]*dt;dustPos[j+1]+=dustVel[j+1]*dt;dustPos[j+2]+=dustVel[j+2]*dt;let fade=Math.max(0,dustLife[i]/dustMax[i]);dustColor[j]=.78*fade;dustColor[j+1]=.55*fade;dustColor[j+2]=.34*fade;if(dustLife[i]<=0)dustPos[j+1]=-100}dustGeo.attributes.position.needsUpdate=true;dustGeo.attributes.color.needsUpdate=true}
+let last=performance.now(),perfAverage=1/60,perfWindow=0;function loop(now){requestAnimationFrame(loop);let dt=Math.min(.033,Math.max(0,(now-last)/1000||0));last=now;if(!document.hidden){perfAverage=perfAverage*.94+dt*.06;perfWindow+=dt;if(perfWindow>2){let target=pixelRatio;if(perfAverage>.023)target=Math.max(.85,pixelRatio-.10);else if(perfAverage<.017)target=Math.min(pixelCap,pixelRatio+.05);if(Math.abs(target-pixelRatio)>.001){pixelRatio=target;applyResolution()}perfWindow=0}update(dt);renderer.render(scene,camera)}}document.addEventListener('visibilitychange',()=>{last=performance.now();if(document.hidden){state.throttle=0;state.brake=false;state.steering=0;leftHeld=false;rightHeld=false}});requestAnimationFrame(loop);
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();pixelRatio=Math.min(pixelRatio,pixelCap,devicePixelRatio||1);applyResolution()}addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,250));bike.position.set(0,h(0,0),0);camera.position.set(0,4,-8);camera.lookAt(0,1.4,5);roadbook();
+if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script></body></html>
